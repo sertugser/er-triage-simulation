@@ -27,6 +27,7 @@ From the repository root:
 python -m unittest discover -s tests -v   # model and event log tests
 python src/export_event_logs.py           # data/events_rooms{R}_ia{IA}.csv for all scenarios
 python src/event_graph.py                 # figures/event_graph.dot + .png (needs Graphviz)
+python src/occupancy_plots.py             # B(t) and Q(t) plots for all scenarios
 ```
 
 Model validation against queueing theory: `notebooks/m1_model_validation.ipynb`.
@@ -36,6 +37,8 @@ The reproducible result table is saved to `data/queue_delay_confidence_intervals
 
 Scenario comparison at each scenario's required replication count: `notebooks/scenario_comparison.ipynb`.
 The comparison table is saved to `data/scenario_comparison.csv`.
+
+The integrated final analysis, with the model source embedded: `notebooks/final_er_simulation.ipynb`.
 
 ## Repository layout
 

@@ -4,3 +4,5 @@ pandas
 scipy
 matplotlib
 jupyter
+nbconvert
+ipykernel

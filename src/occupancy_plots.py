@@ -227,3 +227,25 @@ def plot_occupancy_over_time(
     fig.savefig(output_path, dpi=180, facecolor=fig.get_facecolor())
 
     return output_path
+
+
+def main() -> None:
+    """Generate B(t) and Q(t) plots for every documented scenario, seed 1."""
+    if __package__:
+        from .er_model import RUN_LENGTH, SCENARIOS, run_simulation
+    else:  # Support direct execution from the repository root.
+        from er_model import RUN_LENGTH, SCENARIOS, run_simulation
+
+    for name, (n_rooms, mean_interarrival) in SCENARIOS.items():
+        result = run_simulation(
+            n_rooms=n_rooms,
+            mean_interarrival=mean_interarrival,
+            run_length=RUN_LENGTH,
+            seed=1,
+        )
+        path = plot_occupancy_over_time(result)
+        print(f"{name:<5} rooms={n_rooms} ia={mean_interarrival:g}: {path}")
+
+
+if __name__ == "__main__":
+    main()
