@@ -48,11 +48,22 @@ Unity.exe -batchmode -quit -projectPath unity/ERSim -executeMethod ERSim.EditorT
 
 The player is written to `unity/ERSim/Builds/Windows/ERSim.exe` (ignored by git).
 
-Screenshots for the report can be taken from the command line; each entry is
-`file,sim time,scenario index,yaw,pitch,distance,target x,target z`:
+Screenshots and the demo video are made from the command line. Each entry of `-shots` is
+`file,sim time,scenario index,yaw,pitch,distance,target x,target z`, optionally followed by the
+seconds to play before the shot, the speed (1, 10, 60 or 600) and a caption without commas.
+Scenario indices are 0 Base, 1 A, 2 B, 3 C, 4 D. A file name of `-` plays the view without a
+screenshot.
 
 ```
-ERSim.exe -shots "overview.png,300,0,0,44,47,-2,-1|room.png,300,0,25,35,11,13.6,4"
+ERSim.exe -screen-width 1600 -screen-height 900 -shots "overview.png,300,0,0,44,47,-2,-1|room.png,300,0,25,35,11,13.6,4"
+```
+
+With `-record <folder>` every frame is also saved as a JPEG at 30 frames per second of game time,
+so the result does not depend on the speed of the computer. The demo video was made this way:
+
+```
+ERSim.exe -screen-width 1600 -screen-height 900 -record frames -shots "-,200,0,0,44,47,-2,-1,14,600,Base case|..."
+ffmpeg -framerate 30 -i frames/f%05d.jpg -c:v libx264 -crf 22 -pix_fmt yuv420p ERSim_demo.mp4
 ```
 
 ## Code
