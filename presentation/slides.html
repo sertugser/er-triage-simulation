@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emergency Room with Triage and Limited Beds</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size: 1280px 720px; margin: 0; }
+:root {
+  --ink: #14171c; --mute: #5b6470; --line: #d9dde3; --soft: #f2f4f6;
+  --red: #c8102e; --blue: #1f4e79; --blue2: #8fb3d6;
+  --low: #2f9e44; --med: #e0a800; --high: #c8102e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #888; }
+body { font: 22px/1.4 "IBM Plex Sans", Arial, sans-serif; color: var(--ink); }
+.slide {
+  width: 1280px; height: 720px; background: #fff; position: relative; overflow: hidden;
+  padding: 56px 72px 64px; break-after: page; page-break-after: always; margin: 0 auto 24px;
+}
+@media print { html, body { background: #fff; } .slide { margin: 0; } }
+.slide::after {
+  content: "SENG-331  ·  ER triage simulation"; position: absolute; left: 72px; bottom: 26px;
+  font-size: 14px; color: var(--mute); letter-spacing: .02em;
+}
+.slide .no { position: absolute; right: 72px; bottom: 24px; font-size: 14px; color: var(--mute); }
+h1, h2 { font-family: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 42px; line-height: 1.08; max-width: 1000px; }
+.sub { color: var(--mute); font-size: 21px; margin: 10px 0 0; max-width: 1000px; }
+.red { color: var(--red); }
+.blue { color: var(--blue); }
+.grid { display: grid; gap: 40px; margin-top: 34px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g37 { grid-template-columns: 3fr 7fr; }
+.g73 { grid-template-columns: 7fr 3fr; }
+.g55 { grid-template-columns: 5.4fr 4.6fr; }
+ul { margin: 0; padding-left: 1.1em; }
+li { margin: 0 0 12px; }
+li::marker { color: var(--mute); }
+.big { font-family: "IBM Plex Sans Condensed", sans-serif; font-weight: 700; font-size: 76px; line-height: 1; }
+.lbl { font-size: 17px; color: var(--mute); margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 19px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; font-size: 15px; color: var(--mute); padding: 6px 10px; border-bottom: 2px solid var(--ink); }
+td { padding: 6px 10px; border-bottom: 1px solid var(--line); }
+td.n, th.n { text-align: right; }
+tr.hl td { background: #fbe9ec; }
+.note { font-size: 16px; color: var(--mute); margin-top: 12px; }
+img.fig { width: 100%; display: block; border: 1px solid var(--line); }
+code, pre { font-family: "IBM Plex Mono", Consolas, monospace; }
+pre { margin: 0; background: var(--soft); padding: 18px 22px; font-size: 15.5px; line-height: 1.5; border-radius: 4px; }
+pre .c { color: var(--blue); font-weight: 600; }
+
+/* title */
+.title { padding: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.title .txt { padding: 72px 56px 64px 72px; display: flex; flex-direction: column; }
+.title h1 { font-size: 60px; line-height: 1.02; }
+.title .course { font-size: 22px; color: var(--mute); margin-top: 22px; }
+.title .group { margin-top: auto; font-size: 19px; line-height: 1.6; }
+.title .group b { display: block; font-size: 14px; color: var(--mute); font-weight: 600; margin-bottom: 4px; }
+.title .pic { background: #5b7a55 url("title_replay.jpg") 0% 50% / cover no-repeat; }
+.title::after { content: none; }
+
+/* flow */
+.flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin-top: 44px; align-items: stretch; }
+.st { border: 2px solid var(--ink); padding: 14px 14px 16px; position: relative; background: #fff; min-height: 168px; }
+.st + .st { border-left: none; }
+.st.q { background: var(--soft); }
+.st.bott { border-color: var(--red); border-width: 3px; }
+.st h3 { margin: 0 0 8px; font-size: 20px; font-family: "IBM Plex Sans Condensed", sans-serif; }
+.st p { margin: 0; font-size: 16px; color: var(--ink); line-height: 1.35; }
+.st small { display: block; color: var(--mute); font-size: 14px; margin-top: 6px; }
+.sev { display: flex; gap: 18px; margin-top: 28px; font-size: 18px; }
+.sev span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; background: var(--c); }
+
+/* bars */
+.bars { display: grid; gap: 14px; }
+.bar { display: grid; grid-template-columns: 150px 1fr 86px; align-items: center; gap: 14px; font-size: 18px; }
+.track { height: 30px; display: flex; background: var(--soft); }
+.track i { display: block; height: 100%; }
+.legend { display: flex; gap: 22px; font-size: 16px; color: var(--mute); margin-top: 14px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -1px; background: var(--c); }
+
+/* 2x2 */
+.mx { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 0; font-size: 18px; }
+.mx div { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.mx .h { font-size: 15px; color: var(--mute); font-weight: 600; border-bottom: 2px solid var(--ink); }
+.mx .v { font-family: "IBM Plex Sans Condensed", sans-serif; font-size: 40px; font-weight: 700; line-height: 1; }
+.mx .v small { display: block; font-family: "IBM Plex Sans", sans-serif; font-size: 15px; font-weight: 400; color: var(--mute); margin-top: 6px; }
+.mx .bad { color: var(--red); }
+
+.ol { counter-reset: k; list-style: none; padding: 0; margin: 0; }
+.ol li { counter-increment: k; display: grid; grid-template-columns: 56px 1fr; margin-bottom: 30px; }
+.ol li::before { content: counter(k); font-family: "IBM Plex Sans Condensed", sans-serif; font-size: 30px; font-weight: 700; color: var(--red); line-height: 1; }
+.ol b { display: block; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <div class="txt">
+    <h1>Emergency Room with Triage and Limited Beds</h1>
+    <div class="course">SENG-331 Term Project · Project 1<br>Discrete-event simulation with SimPy</div>
+    <div class="group"><b>Group</b>Belis Özçelik<br>Burçak<br>sertugser</div>
+  </div>
+  <div class="pic"></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>The system: one triage nurse, then a limited number of rooms</h2>
+  <p class="sub">Every patient goes through both stations in order. Both queues are first come, first served.</p>
+  <div class="flow">
+    <div class="st"><h3>Arrivals</h3><p>Exponential interarrival times</p><small>mean 3 min (base) or 6 min</small></div>
+    <div class="st q"><h3>Triage queue</h3><p>FCFS</p><small>no capacity limit</small></div>
+    <div class="st"><h3>Triage nurse</h3><p>1 nurse</p><small>triangular(2, 4, 6) min<br>mean 4 min</small></div>
+    <div class="st q"><h3>Room queue</h3><p>FCFS holding queue</p><small>no capacity limit</small></div>
+    <div class="st"><h3>Treatment rooms</h3><p>6 rooms (base), 1 physician each</p><small>N(15, 3) / N(25, 5) / N(45, 8) min<br>mean 24 min</small></div>
+    <div class="st"><h3>Exit</h3><p>Patient leaves after treatment</p></div>
+  </div>
+  <div class="sev">
+    <span style="--c:var(--low)">low severity 0.5</span>
+    <span style="--c:var(--med)">medium 0.3</span>
+    <span style="--c:var(--high)">high 0.2</span>
+    <span style="color:var(--mute)">severity changes the treatment time only</span>
+  </div>
+  <div class="grid g2" style="margin-top:34px">
+    <div><b>Factors studied</b><br>Number of rooms: 4, 8<br>Mean interarrival time: 6, 3 min</div>
+    <div><b>Scenarios</b><br>Base 6 rooms, 3 min · A 4, 6 · B 8, 6 · C 4, 3 · D 8, 3</div>
+  </div>
+  <span class="no">2</span>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2>Decisions the problem statement left open</h2>
+  <p class="sub">Fixed before coding and used everywhere in the analysis.</p>
+  <div class="grid g2" style="gap:56px">
+    <ul>
+      <li><b>One day per replication.</b> 1440 min, starting empty, no warm-up. Four of five scenarios have no steady state.</li>
+      <li><b>FCFS for rooms too.</b> Severity is specified to change the treatment time, not the priority.</li>
+      <li><b>Negative normal samples are redrawn.</b> Practically never happens with these parameters.</li>
+      <li><b>Delays count patients who started service</b>; time in system counts patients who left.</li>
+    </ul>
+    <ul>
+      <li><b>"Waiting more than 30 min"</b> = triage wait + room wait, over patients who reached a room. Both parts are also reported.</li>
+      <li><b>95% confidence intervals</b>, n<sub>0</sub> = 10 initial replications.</li>
+      <li><b>Error margin β = 10% of the mean delay</b>, per queue. Delays range from seconds to hours.</li>
+      <li><b>Replication i uses seed i in every scenario</b>, with separate streams for arrivals, severity, triage and treatment (common random numbers).</li>
+    </ul>
+  </div>
+  <span class="no">3</span>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2>Before simulating: the nurse cannot keep up at the base arrival rate</h2>
+  <div class="grid g37" style="margin-top:40px">
+    <div>
+      <div class="big red">20 / h</div><div class="lbl">patients arrive (every 3 min)</div>
+      <div class="big" style="margin-top:28px">15 / h</div><div class="lbl">one nurse can triage (4 min each)</div>
+      <div class="big red" style="margin-top:28px">ρ = 1.33</div><div class="lbl">nurse load in Base, C and D</div>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th>Scenario</th><th class="n">Rooms</th><th class="n">Interarrival</th><th class="n">ρ nurse</th><th class="n">ρ rooms, offered</th><th class="n">ρ rooms, effective</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Base</td><td class="n">6</td><td class="n">3 min</td><td class="n red">1.33</td><td class="n">1.33</td><td class="n">1.00</td></tr>
+          <tr><td>A</td><td class="n">4</td><td class="n">6 min</td><td class="n">0.67</td><td class="n">1.00</td><td class="n">1.00</td></tr>
+          <tr><td>B</td><td class="n">8</td><td class="n">6 min</td><td class="n">0.67</td><td class="n">0.50</td><td class="n">0.50</td></tr>
+          <tr class="hl"><td>C</td><td class="n">4</td><td class="n">3 min</td><td class="n red">1.33</td><td class="n">2.00</td><td class="n">1.50</td></tr>
+          <tr class="hl"><td>D</td><td class="n">8</td><td class="n">3 min</td><td class="n red">1.33</td><td class="n">1.00</td><td class="n">0.75</td></tr>
+        </tbody>
+      </table>
+      <p class="note">ρ rooms, offered = 24 / (IA · R), as if every arrival reached the rooms. Effective uses the rate leaving triage, at most 15 per hour: an overloaded nurse shields the rooms from the full demand. Only B has ρ &lt; 1 everywhere.</p>
+    </div>
+  </div>
+  <span class="no">4</span>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2>Event graph</h2>
+  <p class="sub">Six events. Solid edges: scheduled after a delay. Dashed: same instant, only if the condition holds.</p>
+  <img class="fig" src="../figures/event_graph.png" style="margin:6px auto 0;width:1000px;border:none" alt="Event graph">
+  <span class="no">5</span>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2>SimPy model: each patient is a process</h2>
+  <div class="grid g55" style="margin-top:28px">
+<pre><span class="c"># one patient (simplified from src/er_model.py)</span>
+def patient(self, severity, triage_time, treat_time):
+    self.triage_queue += 1; self.log()      <span class="c"># Arrival</span>
+    with self.nurse.request() as req:
+        yield req
+        self.triage_queue -= 1
+        self.nurse_busy = 1; self.log()     <span class="c"># Triage Start</span>
+        yield self.env.timeout(triage_time)
+        self.nurse_busy = 0
+        self.room_queue += 1; self.log()    <span class="c"># Triage End</span>
+    room = yield self.free_rooms.get()
+    self.room_queue -= 1
+    self.rooms_busy += 1; self.log()        <span class="c"># Treatment Start</span>
+    yield self.env.timeout(treat_time)
+    self.rooms_busy -= 1; self.log()        <span class="c"># Treatment End</span>
+    self.free_rooms.put(room)</pre>
+    <ul style="font-size:20px">
+      <li><b>Nurse</b> = <code>simpy.Resource(capacity=1)</code>. Its request queue is FIFO, which is the FCFS triage queue.</li>
+      <li><b>Rooms</b> = <code>simpy.PriorityStore</code> holding room numbers 1…R. Waiting patients are served FIFO and take the lowest free room.</li>
+      <li><b>Every state change is logged.</b> The log gives Q(t), B(t), all time averages and the event log for the 3D replay.</li>
+      <li><b>17 unit tests</b> check the output tables and the event log.</li>
+    </ul>
+  </div>
+  <span class="no">6</span>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2>Validation: the model reproduces queueing theory</h2>
+  <p class="sub">Stable setting (6 rooms, arrivals every 6 min), 10 replications of 50 000 min each. Triage is an M/G/1 queue, so its mean wait is known exactly (Pollaczek–Khinchine).</p>
+  <table style="margin-top:26px">
+    <thead><tr><th>Quantity</th><th class="n">Theory</th><th class="n">Simulation</th><th class="n">95% CI</th><th class="n">Error</th></tr></thead>
+    <tbody>
+      <tr><td>Mean interarrival time (min)</td><td class="n">6.000</td><td class="n">6.006</td><td class="n">[5.958, 6.055]</td><td class="n">0.11%</td></tr>
+      <tr><td>Mean triage time (min)</td><td class="n">4.000</td><td class="n">4.000</td><td class="n">[3.992, 4.008]</td><td class="n">−0.01%</td></tr>
+      <tr><td>Mean treatment time (min)</td><td class="n">24.000</td><td class="n">24.071</td><td class="n">[23.953, 24.188]</td><td class="n">0.29%</td></tr>
+      <tr><td>Nurse utilisation</td><td class="n">0.667</td><td class="n">0.666</td><td class="n">[0.661, 0.671]</td><td class="n">−0.15%</td></tr>
+      <tr><td>Room utilisation</td><td class="n">0.667</td><td class="n">0.668</td><td class="n">[0.661, 0.674]</td><td class="n">0.13%</td></tr>
+      <tr class="hl"><td><b>Mean triage wait W<sub>q</sub> (min)</b></td><td class="n"><b>4.167</b></td><td class="n"><b>4.200</b></td><td class="n">[4.095, 4.304]</td><td class="n">0.79%</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Every theoretical value lies inside its confidence interval. The W<sub>q</sub> row would fail if the triangular parameters were in the wrong order or if triage were not a single FCFS server.</p>
+  <span class="no">7</span>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2>One day in the base case: B(t) and Q(t)</h2>
+  <div class="grid g73" style="margin-top:20px;gap:32px">
+    <img class="fig" src="../figures/occupancy_rooms6_ia3_seed1.png" alt="B(t) and Q(t), base case, seed 1">
+    <ul style="font-size:19px">
+      <li>The nurse is <b>never idle</b> after the first patient.</li>
+      <li>The triage queue grows by about <b>5 patients per hour</b> and ends the day at <b class="red">124</b>.</li>
+      <li>Rooms are full <b>89%</b> of the day.</li>
+      <li>The room queue starts after about 5 hours and drifts up to about 25: behind the nurse, six rooms are exactly at capacity.</li>
+    </ul>
+  </div>
+  <p class="note">Replication 1 (seed 1). Plots for all five scenarios are in the notebook, Section 8.</p>
+  <span class="no">8</span>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2>How many replications? From 17 to 534</h2>
+  <p class="sub">n* = smallest n ≥ 10 with t<sub>n−1, 0.975</sub> · s<sub>0</sub> / √n ≤ 10% of the mean, per queue; a scenario uses the larger of its two queues.</p>
+  <table style="margin-top:16px;font-size:16px">
+    <thead><tr><th>Scenario</th><th>Queue</th><th class="n">10 replications: mean [95% CI]</th><th class="n">n needed</th><th class="n">n*</th><th class="n">n* replications: mean [95% CI]</th></tr></thead>
+    <tbody id="ci"></tbody>
+  </table>
+  <p class="note" style="margin-top:8px">Delays in minutes. A large, growing delay varies little relative to its size and needs few replications. B's room delay (about 2 s) needs many for 10% relative precision, although its interval is only ±0.005 min wide.</p>
+  <span class="no">9</span>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h2>Experiments: the arrival rate matters more than the rooms</h2>
+  <p class="sub">2 × 2 design, each scenario averaged over its own n* replications.</p>
+  <div class="grid g2" style="gap:56px;margin-top:30px">
+    <div>
+      <b>Average time in system (min)</b>
+      <div class="mx" style="margin-top:12px">
+        <div class="h"></div><div class="h">Every 6 min</div><div class="h">Every 3 min</div>
+        <div class="h" style="border-bottom:1px solid var(--line)">4 rooms</div><div class="v">73<small>A</small></div><div class="v bad">370<small>C</small></div>
+        <div class="h" style="border-bottom:1px solid var(--line)">8 rooms</div><div class="v">32<small>B</small></div><div class="v bad">205<small>D</small></div>
+      </div>
+    </div>
+    <div>
+      <b>Patients waiting more than 30 min</b>
+      <div class="mx" style="margin-top:12px">
+        <div class="h"></div><div class="h">Every 6 min</div><div class="h">Every 3 min</div>
+        <div class="h" style="border-bottom:1px solid var(--line)">4 rooms</div><div class="v">53%<small>A</small></div><div class="v bad">94%<small>C</small></div>
+        <div class="h" style="border-bottom:1px solid var(--line)">8 rooms</div><div class="v">0.4%<small>B</small></div><div class="v bad">91%<small>D</small></div>
+      </div>
+    </div>
+  </div>
+  <p style="margin-top:30px;font-size:20px">At the low arrival rate, doubling the rooms removes almost all waiting. At the high rate it barely helps: <b class="red">91% still wait more than 30 minutes with 8 rooms.</b> Base (6 rooms, every 3 min): 221 min in system, 92% wait over 30 min.</p>
+  <span class="no">10</span>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h2>The bottleneck is the triage nurse, not the rooms</h2>
+  <p class="sub">Average wait per patient at arrivals every 3 minutes, split by queue.</p>
+  <div class="bars" style="margin-top:40px" id="stack"></div>
+  <div class="legend"><span style="--c:var(--red)">triage queue</span><span style="--c:var(--blue2)">room queue</span></div>
+  <div class="grid g2" style="margin-top:34px;gap:56px">
+    <p style="margin:0">Going from 4 to 8 rooms removes the room wait (232 → 0.3 min), but the triage wait stays at <b class="red">about 3 hours</b>. With 8 rooms, a quarter of the rooms stand idle on average (utilisation 0.74).</p>
+    <p style="margin:0">The nurse passes on at most 15 patients per hour, whatever the number of rooms. <b>Recommendation:</b> add triage capacity first (a second nurse or faster triage). More rooms help only after that.</p>
+  </div>
+  <span class="no">11</span>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <h2>3D replay of the simulation</h2>
+  <div class="grid g73" style="margin-top:22px;gap:32px">
+    <img class="fig" src="../figures/replay_scenario_D.png" alt="Scenario D in the Unity replay">
+    <ul style="font-size:19px">
+      <li>Built with Unity 6. Plays back the event log written by the SimPy model.</li>
+      <li><b>Computes nothing itself:</b> clock and counters are the log's columns, so it matches Q(t) and B(t) exactly.</li>
+      <li>All five scenarios, speed 1x to 600x.</li>
+      <li>Shown: scenario D at 12:20. <b class="red">56</b> patients wait for triage while 2 of 8 rooms are empty.</li>
+    </ul>
+  </div>
+  <p class="note">Live demo: Base → B (stable) → D (bottleneck).</p>
+  <span class="no">12</span>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <h2>Conclusions</h2>
+  <ol class="ol" style="margin-top:40px;font-size:24px;line-height:1.45;max-width:1100px">
+    <li><span><b>At the given arrival rate the emergency room is overloaded at triage.</b> 20 patients per hour arrive, one nurse can triage 15. Average triage wait about 3 hours; over 90% of patients wait more than 30 minutes.</span></li>
+    <li><span><b>Rooms matter only when they are the constraint.</b> With arrivals every 6 minutes, 4 → 8 rooms cuts the share waiting over 30 minutes from 53% to 0.4%. With arrivals every 3 minutes it changes almost nothing.</span></li>
+    <li><span><b>Fix triage first.</b> Adding rooms without triage capacity leaves rooms idle while the waiting hall fills.</span></li>
+    <li><span><b>Results for overloaded scenarios are lower bounds.</b> Patients still waiting at the end of the day are not in the averages, and they are the ones who waited longest.</span></li>
+  </ol>
+  <span class="no">13</span>
+</section>
+
+<script>
+{
+  const ci = [
+    ["Base","Triage","180.8 [156.3, 205.4]",17,162,"181.4 [176.3, 186.4]"],
+    ["","Room","21.8 [11.7, 31.8]",162,"","19.3 [17.2, 21.4]"],
+    ["A","Triage","3.66 [3.14, 4.19]",19,114,"3.83 [3.62, 4.03]"],
+    ["","Room","46.5 [28.7, 64.4]",114,"","41.7 [36.4, 47.0]"],
+    ["B","Triage","3.66 [3.14, 4.19]",19,534,"4.04 [3.93, 4.15]"],
+    ["","Room","0.054 [0.009, 0.099]",534,"","0.036 [0.031, 0.041]"],
+    ["C","Triage","180.8 [156.3, 205.4]",17,17,"172.5 [156.0, 189.1]"],
+    ["","Room","235.0 [218.0, 252.1]",10,"","231.9 [220.3, 243.6]"],
+    ["D","Triage","180.8 [156.3, 205.4]",17,121,"180.7 [174.8, 186.7]"],
+    ["","Room","0.29 [0.18, 0.41]",121,"","0.25 [0.22, 0.29]"],
+  ];
+  document.getElementById("ci").innerHTML = ci.map((r, i) =>
+    `<tr${i % 2 ? "" : ' style="border-top:1px solid var(--ink)"'}><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n"><b>${r[4]}</b></td><td class="n">${r[5]}</td></tr>`).join("");
+
+  const st = [["C · 4 rooms", 172.5, 231.9], ["Base · 6 rooms", 181.4, 19.3], ["D · 8 rooms", 180.7, 0.25]];
+  const max = 410;
+  document.getElementById("stack").innerHTML = st.map(([n, t, r]) =>
+    `<div class="bar"><span>${n}</span><div class="track"><i style="width:${100 * t / max}%;background:var(--red)"></i><i style="width:${100 * r / max}%;background:var(--blue2)"></i></div><b style="text-align:right">${Math.round(t + r)} min</b></div>`).join("");
+}
+</script>
+</body>
+</html>
