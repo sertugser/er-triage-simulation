@@ -2,6 +2,8 @@
 
 SENG-331 term project, Project 1: *Emergency Room with Triage and Limited Beds*.
 
+Group: Belis Özçelik (230201013), Burçak Meşelikaş (220201010), Sertuğ Ser (220205059).
+
 A discrete-event simulation of a hospital emergency room built with SimPy. Patients arrive at
 random, are assessed by a single triage nurse (FCFS), and then wait for one of a limited number
 of treatment rooms, each with one physician. The model is analysed with replications, confidence
