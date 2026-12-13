@@ -243,3 +243,6 @@ unity/**/crashlytics-build.properties
 # Event logs are copied from data/ into StreamingAssets by the editor (DataSync.cs)
 unity/ERSim/Assets/StreamingAssets/
 unity/ERSim/Assets/StreamingAssets.meta
+
+# Sample event logs written by unity/tools/make_sample_event_logs.py
+data/samples/
