@@ -99,9 +99,8 @@ def plot_occupancy_over_time(
 ) -> Path:
     """Save B(t) and Q(t) as step functions and return the PNG path.
 
-    ``result`` follows ``docs/model_output.md``. Duplicate timestamps are
-    retained: their zero-length transitions show the event ordering, while the
-    last state at a timestamp is the one held over the next interval.
+    ``result`` follows ``docs/model_output.md``. When several rows share a
+    timestamp, only the last one (the state held over the next interval) is drawn.
     """
     try:
         params = result.params
@@ -135,6 +134,12 @@ def plot_occupancy_over_time(
         run_length=run_length,
         n_rooms=n_rooms,
     )
+    # Several rows can share one time, e.g. the triage end and the room start of
+    # the same patient. Only the last of them is the state held from that time on
+    # (docs/model_output.md); the others last zero time. Drawn, they become
+    # spikes that look like real queue lengths, so they are dropped here.
+    held = state["time"].ne(state["time"].shift(-1))
+    state = {column: series[held].reset_index(drop=True) for column, series in state.items()}
     times = state["time"]
     output_path = _output_path(
         output_dir,
@@ -162,7 +167,7 @@ def plot_occupancy_over_time(
         series = state[column]
         ax.step(times, series, where="post", color=color, linewidth=2.1, zorder=3)
         ax.fill_between(times, 0, series, step="post", color=color, alpha=0.12, zorder=2)
-        ax.set_title(title, loc="left", fontsize=12, fontweight="semibold", pad=9)
+        ax.set_title(title, loc="left", fontsize=12, fontweight="bold", pad=9)
         ax.set_ylabel(y_label, fontsize=9)
         ax.set_xlim(0, run_length)
         ax.set_ylim(bottom=-0.05)
@@ -220,10 +225,32 @@ def plot_occupancy_over_time(
     fig.text(
         0.035,
         0.035,
-        "Step levels are post-event states; simultaneous changes have zero duration.",
+        "Each level is the state held until the next event; changes at the same instant are merged.",
         fontsize=8,
         color="#667085",
     )
     fig.savefig(output_path, dpi=180, facecolor=fig.get_facecolor())
 
     return output_path
+
+
+def main() -> None:
+    """Generate B(t) and Q(t) plots for every documented scenario, seed 1."""
+    if __package__:
+        from .er_model import RUN_LENGTH, SCENARIOS, run_simulation
+    else:  # Support direct execution from the repository root.
+        from er_model import RUN_LENGTH, SCENARIOS, run_simulation
+
+    for name, (n_rooms, mean_interarrival) in SCENARIOS.items():
+        result = run_simulation(
+            n_rooms=n_rooms,
+            mean_interarrival=mean_interarrival,
+            run_length=RUN_LENGTH,
+            seed=1,
+        )
+        path = plot_occupancy_over_time(result)
+        print(f"{name:<5} rooms={n_rooms} ia={mean_interarrival:g}: {path}")
+
+
+if __name__ == "__main__":
+    main()

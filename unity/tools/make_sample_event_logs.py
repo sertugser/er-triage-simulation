@@ -1,15 +1,14 @@
-"""Write SAMPLE event logs for the Unity replay.
+"""Write optional SAMPLE event logs for isolated Unity demos.
 
-These files are placeholders so the 3D replay can be built and tested before
-the real model (issue #1) and its `write_event_log` (issue #2) exist. They
-follow docs/event_log_format.md exactly and use the distributions from
-docs/assumptions.md, but they are NOT results of the project's model.
-Overwrite them with the real event logs once `write_event_log` is available.
+These fixtures follow docs/event_log_format.md and use the distributions
+from docs/assumptions.md, but they are NOT results of the project's SimPy
+model. They are kept under data/samples by default so they cannot overwrite
+the canonical events_*.csv model outputs in data/.
 
 Usage (from the repository root):
 
-    python unity/tools/make_sample_event_logs.py            # write missing files
-    python unity/tools/make_sample_event_logs.py --force    # overwrite all
+    python unity/tools/make_sample_event_logs.py            # write to data/samples
+    python unity/tools/make_sample_event_logs.py --force    # overwrite sample fixtures
 """
 
 import argparse
@@ -117,7 +116,7 @@ def write(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--force", action="store_true", help="overwrite existing files")
-    parser.add_argument("--out", default="data", help="output directory (default: data)")
+    parser.add_argument("--out", default="data/samples", help="output directory (default: data/samples)")
     args = parser.parse_args()
 
     out = Path(args.out)

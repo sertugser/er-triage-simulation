@@ -45,6 +45,16 @@ namespace ERSim
         /// <summary>Loads a scenario by index and rewinds (also used by Capture).</summary>
         public void SelectScenario(int i) => LoadScenario(Mathf.Clamp(i, 0, Scenarios.Length - 1));
 
+        /// <summary>Selects the speed button nearest to a multiple of real time (also used by Capture).</summary>
+        public void SelectSpeed(float multiple)
+        {
+            int best = 0;
+            for (int k = 1; k < Speeds.Length; k++)
+                if (Mathf.Abs(Speeds[k] * 60f - multiple) < Mathf.Abs(Speeds[best] * 60f - multiple)) best = k;
+            speed = best;
+            Replay.Speed = Speeds[speed];
+        }
+
         void LoadScenario(int i)
         {
             scenario = i;
