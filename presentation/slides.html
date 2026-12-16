@@ -285,7 +285,8 @@ def patient(self, severity, triage_time, treat_time):
       </div>
     </div>
   </div>
-  <p style="margin-top:30px;font-size:20px">At the low arrival rate, doubling the rooms removes almost all waiting. At the high rate it barely helps: <b class="red">91% still wait more than 30 minutes with 8 rooms.</b> Base (6 rooms, every 3 min): 221 min in system, 92% wait over 30 min.</p>
+  <p style="margin-top:24px;font-size:20px">At the low arrival rate, doubling the rooms removes almost all waiting. At the high rate it barely helps: <b class="red">91% still wait more than 30 minutes with 8 rooms.</b> Base (6 rooms, every 3 min): 221 min in system, 92% wait over 30 min.</p>
+  <p style="margin-top:12px;font-size:17px"><b>2² factorial effects on time in system</b> (all significant, 95% CI excludes 0): arrival rate every 6 → 3 min <b class="red">+239 min</b>, rooms 4 → 8 <b>−106 min</b>, interaction <b>−64 min</b>: 8 rooms save 42 min at the low rate and 169 min at the high rate, yet the 3-hour triage wait remains.</p>
   <span class="no">10</span>
 </section>
 
