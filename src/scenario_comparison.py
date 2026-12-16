@@ -1,4 +1,8 @@
-"""Compare all documented performance measures across ER scenarios."""
+"""Compare all documented performance measures across ER scenarios.
+
+All scenarios are averaged over the same replications (decision 11 in
+``docs/assumptions.md``).
+"""
 
 from __future__ import annotations
 
@@ -21,7 +25,7 @@ if __package__:
         run_simulation,
     )
     from .performance_metrics import PerformanceMetrics, compute_performance_metrics
-    from .queue_delay_analysis import confidence_interval
+    from .queue_delay_analysis import confidence_interval, replication_metrics
 else:  # Support notebooks that add ``src`` directly to ``sys.path``.
     from er_model import (
         RUN_LENGTH,
@@ -35,7 +39,7 @@ else:  # Support notebooks that add ``src`` directly to ``sys.path``.
         run_simulation,
     )
     from performance_metrics import PerformanceMetrics, compute_performance_metrics
-    from queue_delay_analysis import confidence_interval
+    from queue_delay_analysis import confidence_interval, replication_metrics
 
 
 _METRIC_FIELDS = tuple(PerformanceMetrics.__dataclass_fields__)
@@ -79,49 +83,50 @@ def _load_n_star_values(
 
 
 def compare_scenarios(
+    n_replications: int | None = None,
     scenarios: Mapping[str, tuple[int, float]] | None = None,
     *,
+    n_star: Mapping[str, int] | None = None,
     n_star_path: str | Path = _DEFAULT_N_STAR_PATH,
     confidence_level: float = 0.95,
     run_length: float = RUN_LENGTH,
 ) -> pd.DataFrame:
-    """Run each scenario for its documented ``n*`` and summarize every metric.
+    """Average every performance measure over the same replications in all scenarios.
 
-    ``n*`` is read from the queue-delay analysis output, which is calculated
-    using decision 9 in ``docs/assumptions.md``. The function runs seeds
-    ``1..n*`` for each scenario and averages each replication-level performance
-    measure. It also returns 95% t intervals for the two average queue delays.
+    Every scenario runs seeds 1..n_replications, so all scenarios are compared on
+    the same patients (common random numbers) and a difference between two
+    scenarios comes only from the factor that differs. ``n_replications`` should
+    be at least every scenario's n*; by default it is the largest n* in the
+    queue-delay table (``data/queue_delay_confidence_intervals.csv``). The table also gives 95% t
+    intervals for the two average queue delays.
     """
+    scenario_map = SCENARIOS if scenarios is None else scenarios
+    if n_replications is None:
+        n_star = _load_n_star_values(n_star_path, scenario_map)
+        n_replications = max(n_star.values())
+    if isinstance(n_replications, bool) or int(n_replications) != n_replications or n_replications < 2:
+        raise ValueError("n_replications must be an integer of at least 2")
     if not 0 < confidence_level < 1:
         raise ValueError("confidence_level must be between 0 and 1")
     if not isfinite(run_length) or run_length <= 0:
         raise ValueError("run_length must be finite and greater than zero")
 
-    scenario_map = SCENARIOS if scenarios is None else scenarios
-    n_star_values = _load_n_star_values(n_star_path, scenario_map)
     rows: list[dict[str, object]] = []
-
     for scenario, (n_rooms, mean_interarrival) in scenario_map.items():
-        n_star = n_star_values[scenario]
         nurse_rho = _MEAN_TRIAGE_TIME / mean_interarrival
         rooms_rho = _MEAN_TREATMENT_TIME / (mean_interarrival * n_rooms)
-        replications: list[dict[str, float | int | None]] = []
-        for seed in range(1, n_star + 1):
-            result = run_simulation(
-                n_rooms=n_rooms,
-                mean_interarrival=mean_interarrival,
-                run_length=run_length,
-                seed=seed,
-            )
-            replications.append(compute_performance_metrics(result).as_dict())
-
-        metrics = pd.DataFrame(replications, columns=_METRIC_FIELDS)
+        metrics = pd.DataFrame(
+            [replication_metrics(n_rooms, mean_interarrival, seed, run_length)
+             for seed in range(1, int(n_replications) + 1)],
+            columns=_METRIC_FIELDS,
+        )
         row: dict[str, object] = {
             "scenario": scenario,
             "n_rooms": n_rooms,
             "mean_interarrival": mean_interarrival,
             "run_length": float(run_length),
-            "n_star": n_star,
+            "replications": int(n_replications),
+            "n_star": None if n_star is None else int(n_star[scenario]),
             "nurse_rho": nurse_rho,
             "rooms_rho": rooms_rho,
             "system_stability": (
@@ -135,14 +140,12 @@ def compare_scenarios(
             ("average_room_delay", "room_delay"),
         ):
             observations = metrics[metric].dropna().astype(float).tolist()
-            if len(observations) != n_star:
+            if len(observations) != n_replications:
                 raise ValueError(
                     f"scenario {scenario!r}: {metric} is undefined for one or "
                     "more replications, so the comparison interval is incomplete"
                 )
-            _, lower, upper, _ = confidence_interval(
-                observations, confidence_level
-            )
+            _, lower, upper, _ = confidence_interval(observations, confidence_level)
             row[f"{prefix}_ci_low"] = lower
             row[f"{prefix}_ci_high"] = upper
 

@@ -253,50 +253,51 @@ def patient(self, severity, triage_time, treat_time):
 
 <!-- 9 -->
 <section class="slide">
-  <h2>How many replications? From 17 to 534</h2>
-  <p class="sub">n* = smallest n ≥ 10 with t<sub>n−1, 0.975</sub> · s<sub>0</sub> / √n ≤ 10% of the mean, per queue; a scenario uses the larger of its two queues.</p>
+  <h2>How many replications? From 17 to 1 070</h2>
+  <p class="sub">n* = smallest n ≥ 10 with t<sub>n−1, 0.975</sub> · s<sub>0</sub> / √n ≤ 10% of the mean, per queue; a scenario uses the larger of its two queues. Repeated with the updated mean and s until both queues meet the target.</p>
   <table style="margin-top:16px;font-size:16px">
-    <thead><tr><th>Scenario</th><th>Queue</th><th class="n">10 replications: mean [95% CI]</th><th class="n">n needed</th><th class="n">n*</th><th class="n">n* replications: mean [95% CI]</th></tr></thead>
+    <thead><tr><th>Scenario</th><th>Queue</th><th class="n">10 replications: mean [95% CI]</th><th class="n">first estimate</th><th class="n">n*</th><th class="n">n* replications: mean [95% CI]</th></tr></thead>
     <tbody id="ci"></tbody>
   </table>
-  <p class="note" style="margin-top:8px">Delays in minutes. A large, growing delay varies little relative to its size and needs few replications. B's room delay (about 2 s) needs many for 10% relative precision, although its interval is only ±0.005 min wide.</p>
+  <p class="note" style="margin-top:8px">Delays in minutes. The first estimate (from 10 replications) fell short in Base, A, B and D, so the step was repeated; at n* every half-width is ≤ 10% of its mean. B's room delay (about 2 s) needs the most, although its interval is only ±0.004 min wide.</p>
   <span class="no">9</span>
 </section>
 
 <!-- 10 -->
 <section class="slide">
   <h2>Experiments: the arrival rate matters more than the rooms</h2>
-  <p class="sub">2 × 2 design, each scenario averaged over its own n* replications.</p>
+  <p class="sub">2 × 2 design. All scenarios are averaged over the same 1 070 replications, so they are compared on the same patients.</p>
   <div class="grid g2" style="gap:56px;margin-top:30px">
     <div>
       <b>Average time in system (min)</b>
       <div class="mx" style="margin-top:12px">
         <div class="h"></div><div class="h">Every 6 min</div><div class="h">Every 3 min</div>
-        <div class="h" style="border-bottom:1px solid var(--line)">4 rooms</div><div class="v">73<small>A</small></div><div class="v bad">370<small>C</small></div>
-        <div class="h" style="border-bottom:1px solid var(--line)">8 rooms</div><div class="v">32<small>B</small></div><div class="v bad">205<small>D</small></div>
+        <div class="h" style="border-bottom:1px solid var(--line)">4 rooms</div><div class="v">74<small>A</small></div><div class="v bad">376<small>C</small></div>
+        <div class="h" style="border-bottom:1px solid var(--line)">8 rooms</div><div class="v">32<small>B</small></div><div class="v bad">207<small>D</small></div>
       </div>
     </div>
     <div>
       <b>Patients waiting more than 30 min</b>
       <div class="mx" style="margin-top:12px">
         <div class="h"></div><div class="h">Every 6 min</div><div class="h">Every 3 min</div>
-        <div class="h" style="border-bottom:1px solid var(--line)">4 rooms</div><div class="v">53%<small>A</small></div><div class="v bad">94%<small>C</small></div>
+        <div class="h" style="border-bottom:1px solid var(--line)">4 rooms</div><div class="v">54%<small>A</small></div><div class="v bad">95%<small>C</small></div>
         <div class="h" style="border-bottom:1px solid var(--line)">8 rooms</div><div class="v">0.4%<small>B</small></div><div class="v bad">91%<small>D</small></div>
       </div>
     </div>
   </div>
-  <p style="margin-top:30px;font-size:20px">At the low arrival rate, doubling the rooms removes almost all waiting. At the high rate it barely helps: <b class="red">91% still wait more than 30 minutes with 8 rooms.</b> Base (6 rooms, every 3 min): 221 min in system, 92% wait over 30 min.</p>
+  <p style="margin-top:24px;font-size:20px">At the low arrival rate, doubling the rooms removes almost all waiting. At the high rate it barely helps: <b class="red">91% still wait more than 30 minutes with 8 rooms.</b> Base (6 rooms, every 3 min): 221 min in system, 92% wait over 30 min.</p>
+  <p style="margin-top:12px;font-size:17px"><b>2² factorial effects on time in system</b> (all significant, 95% CI excludes 0): arrival rate every 6 → 3 min <b class="red">+239 min</b>, rooms 4 → 8 <b>−106 min</b>, interaction <b>−64 min</b>: 8 rooms save 42 min at the low rate and 169 min at the high rate, yet the 3-hour triage wait remains.</p>
   <span class="no">10</span>
 </section>
 
 <!-- 11 -->
 <section class="slide">
   <h2>The bottleneck is the triage nurse, not the rooms</h2>
-  <p class="sub">Average wait per patient at arrivals every 3 minutes, split by queue.</p>
+  <p class="sub">Average wait per patient at arrivals every 3 minutes, split by queue. Same 1 070 replications in all three.</p>
   <div class="bars" style="margin-top:40px" id="stack"></div>
   <div class="legend"><span style="--c:var(--red)">triage queue</span><span style="--c:var(--blue2)">room queue</span></div>
   <div class="grid g2" style="margin-top:34px;gap:56px">
-    <p style="margin:0">Going from 4 to 8 rooms removes the room wait (232 → 0.3 min), but the triage wait stays at <b class="red">about 3 hours</b>. With 8 rooms, a quarter of the rooms stand idle on average (utilisation 0.74).</p>
+    <p style="margin:0">Going from 4 to 8 rooms removes the room wait (231 → 0.2 min), but the triage wait is <b class="red">exactly the same, about 3 hours</b>: the rooms never hold up the nurse. With 8 rooms, a quarter of the rooms stand idle on average (utilisation 0.74).</p>
     <p style="margin:0">The nurse passes on at most 15 patients per hour, whatever the number of rooms. <b>Recommendation:</b> add triage capacity first (a second nurse or faster triage). More rooms help only after that.</p>
   </div>
   <span class="no">11</span>
@@ -323,7 +324,7 @@ def patient(self, severity, triage_time, treat_time):
   <h2>Conclusions</h2>
   <ol class="ol" style="margin-top:40px;font-size:24px;line-height:1.45;max-width:1100px">
     <li><span><b>At the given arrival rate the emergency room is overloaded at triage.</b> 20 patients per hour arrive, one nurse can triage 15. Average triage wait about 3 hours; over 90% of patients wait more than 30 minutes.</span></li>
-    <li><span><b>Rooms matter only when they are the constraint.</b> With arrivals every 6 minutes, 4 → 8 rooms cuts the share waiting over 30 minutes from 53% to 0.4%. With arrivals every 3 minutes it changes almost nothing.</span></li>
+    <li><span><b>Rooms matter only when they are the constraint.</b> With arrivals every 6 minutes, 4 → 8 rooms cuts the share waiting over 30 minutes from 54% to 0.4%. With arrivals every 3 minutes it changes almost nothing.</span></li>
     <li><span><b>Fix triage first.</b> Adding rooms without triage capacity leaves rooms idle while the waiting hall fills.</span></li>
     <li><span><b>Results for overloaded scenarios are lower bounds.</b> Patients still waiting at the end of the day are not in the averages, and they are the ones who waited longest.</span></li>
   </ol>
@@ -333,22 +334,22 @@ def patient(self, severity, triage_time, treat_time):
 <script>
 {
   const ci = [
-    ["Base","Triage","180.8 [156.3, 205.4]",17,162,"181.4 [176.3, 186.4]"],
-    ["","Room","21.8 [11.7, 31.8]",162,"","19.3 [17.2, 21.4]"],
-    ["A","Triage","3.66 [3.14, 4.19]",19,114,"3.83 [3.62, 4.03]"],
-    ["","Room","46.5 [28.7, 64.4]",114,"","41.7 [36.4, 47.0]"],
-    ["B","Triage","3.66 [3.14, 4.19]",19,534,"4.04 [3.93, 4.15]"],
-    ["","Room","0.054 [0.009, 0.099]",534,"","0.036 [0.031, 0.041]"],
+    ["Base","Triage","180.8 [156.3, 205.4]",17,187,"182.0 [177.3, 186.7]"],
+    ["","Room","21.8 [11.7, 31.8]",162,"","19.4 [17.5, 21.4]"],
+    ["A","Triage","3.66 [3.14, 4.19]",19,183,"3.96 [3.78, 4.13]"],
+    ["","Room","46.5 [28.7, 64.4]",114,"","43.4 [39.3, 47.5]"],
+    ["B","Triage","3.66 [3.14, 4.19]",19,1070,"4.08 [4.00, 4.16]"],
+    ["","Room","0.054 [0.009, 0.099]",534,"","0.038 [0.034, 0.042]"],
     ["C","Triage","180.8 [156.3, 205.4]",17,17,"172.5 [156.0, 189.1]"],
     ["","Room","235.0 [218.0, 252.1]",10,"","231.9 [220.3, 243.6]"],
-    ["D","Triage","180.8 [156.3, 205.4]",17,121,"180.7 [174.8, 186.7]"],
-    ["","Room","0.29 [0.18, 0.41]",121,"","0.25 [0.22, 0.29]"],
+    ["D","Triage","180.8 [156.3, 205.4]",17,192,"182.2 [177.6, 186.9]"],
+    ["","Room","0.29 [0.18, 0.41]",121,"","0.25 [0.22, 0.27]"],
   ];
   document.getElementById("ci").innerHTML = ci.map((r, i) =>
     `<tr${i % 2 ? "" : ' style="border-top:1px solid var(--ink)"'}><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n"><b>${r[4]}</b></td><td class="n">${r[5]}</td></tr>`).join("");
 
-  const st = [["C · 4 rooms", 172.5, 231.9], ["Base · 6 rooms", 181.4, 19.3], ["D · 8 rooms", 180.7, 0.25]];
-  const max = 410;
+  const st = [["C · 4 rooms", 182.5, 230.6], ["Base · 6 rooms", 182.5, 17.9], ["D · 8 rooms", 182.5, 0.24]];
+  const max = 420;
   document.getElementById("stack").innerHTML = st.map(([n, t, r]) =>
     `<div class="bar"><span>${n}</span><div class="track"><i style="width:${100 * t / max}%;background:var(--red)"></i><i style="width:${100 * r / max}%;background:var(--blue2)"></i></div><b style="text-align:right">${Math.round(t + r)} min</b></div>`).join("");
 }
