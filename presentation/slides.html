@@ -216,6 +216,25 @@ def patient(self, severity, triage_time, treat_time):
   <span class="no">6</span>
 </section>
 
+<!-- 6b -->
+<section class="slide">
+  <h2>Event graph in the code: where each event happens</h2>
+  <p class="sub">Notebook Section 5.4, cell [6], method <code>patient()</code> of <code>_EmergencyRoom</code>. Each event is the point where the process changes the state and calls <code>_log_state()</code>.</p>
+  <table style="margin-top:18px;font-size:16px">
+    <thead><tr><th>Event</th><th>State change</th><th>Code (cell [6])</th><th>Schedules next</th></tr></thead>
+    <tbody>
+      <tr><td><b>Run</b></td><td>Q<sub>T</sub> = Q<sub>R</sub> = S<sub>N</sub> = S<sub>R</sub> = 0</td><td><code>__init__</code>, lines 19–22; <code>run_simulation</code> cell [7]</td><td>first Arrival: <code>env.process(er.arrivals(…))</code></td></tr>
+      <tr><td><b>Arrival</b></td><td>Q<sub>T</sub> + 1</td><td>lines 52–54</td><td>next Arrival after t<sub>a</sub>: <code>arrivals()</code>, line 35 · Triage Start if S<sub>N</sub> = 0: <code>yield request</code>, line 57</td></tr>
+      <tr><td><b>Triage Start</b></td><td>Q<sub>T</sub> − 1, S<sub>N</sub> = 1</td><td>lines 58–62</td><td>Triage End after t<sub>triage</sub>: <code>yield env.timeout(triage_time)</code>, line 64</td></tr>
+      <tr><td><b>Triage End</b></td><td>S<sub>N</sub> = 0, Q<sub>R</sub> + 1</td><td>lines 65–69</td><td>Triage Start of next patient if Q<sub>T</sub> &gt; 0: nurse released at end of <code>with</code> · Treatment Start if S<sub>R</sub> &lt; R: <code>yield free_rooms.get()</code>, line 71</td></tr>
+      <tr><td><b>Treatment Start</b></td><td>Q<sub>R</sub> − 1, S<sub>R</sub> + 1</td><td>lines 72–77 ("Room start")</td><td>Treatment End after t<sub>treat</sub>: <code>yield env.timeout(treatment_time)</code>, line 79</td></tr>
+      <tr><td><b>Treatment End</b></td><td>S<sub>R</sub> − 1</td><td>lines 80–84 ("Room end")</td><td>Treatment Start of next patient if Q<sub>R</sub> &gt; 0: <code>free_rooms.put(room)</code>, line 84</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:16px;font-size:17px"><b>Outputs:</b> <code>_log_state()</code> records (time, Q<sub>T</sub>, Q<sub>R</sub>, S<sub>N</sub>, S<sub>R</sub>) at every event → <code>compute_performance_metrics</code> cell [13] (delays, time averages, utilisation) → B(t), Q(t) plots cells [15]–[21] → confidence intervals and n* cell [23] → scenario comparison and 2² factorial cells [25]–[29].</p>
+  <span class="no">7</span>
+</section>
+
 <!-- 7 -->
 <section class="slide">
   <h2>Validation: the model reproduces queueing theory</h2>
@@ -232,7 +251,7 @@ def patient(self, severity, triage_time, treat_time):
     </tbody>
   </table>
   <p class="note">Every theoretical value lies inside its confidence interval. The W<sub>q</sub> row would fail if the triangular parameters were in the wrong order or if triage were not a single FCFS server.</p>
-  <span class="no">7</span>
+  <span class="no">8</span>
 </section>
 
 <!-- 8 -->
@@ -248,7 +267,7 @@ def patient(self, severity, triage_time, treat_time):
     </ul>
   </div>
   <p class="note">Replication 1 (seed 1). Plots for all five scenarios are in the notebook, Section 8.</p>
-  <span class="no">8</span>
+  <span class="no">9</span>
 </section>
 
 <!-- 9 -->
@@ -260,7 +279,7 @@ def patient(self, severity, triage_time, treat_time):
     <tbody id="ci"></tbody>
   </table>
   <p class="note" style="margin-top:8px">Delays in minutes. The first estimate (from 10 replications) fell short in Base, A, B and D, so the step was repeated; at n* every half-width is ≤ 10% of its mean. B's room delay (about 2 s) needs the most, although its interval is only ±0.004 min wide.</p>
-  <span class="no">9</span>
+  <span class="no">10</span>
 </section>
 
 <!-- 10 -->
@@ -287,7 +306,7 @@ def patient(self, severity, triage_time, treat_time):
   </div>
   <p style="margin-top:24px;font-size:20px">At the low arrival rate, doubling the rooms removes almost all waiting. At the high rate it barely helps: <b class="red">91% still wait more than 30 minutes with 8 rooms.</b> Base (6 rooms, every 3 min): 221 min in system, 92% wait over 30 min.</p>
   <p style="margin-top:12px;font-size:17px"><b>2² factorial effects on time in system</b> (all significant, 95% CI excludes 0): arrival rate every 6 → 3 min <b class="red">+239 min</b>, rooms 4 → 8 <b>−106 min</b>, interaction <b>−64 min</b>: 8 rooms save 42 min at the low rate and 169 min at the high rate, yet the 3-hour triage wait remains.</p>
-  <span class="no">10</span>
+  <span class="no">11</span>
 </section>
 
 <!-- 11 -->
@@ -300,7 +319,7 @@ def patient(self, severity, triage_time, treat_time):
     <p style="margin:0">Going from 4 to 8 rooms removes the room wait (231 → 0.2 min), but the triage wait is <b class="red">exactly the same, about 3 hours</b>: the rooms never hold up the nurse. With 8 rooms, a quarter of the rooms stand idle on average (utilisation 0.74).</p>
     <p style="margin:0">The nurse passes on at most 15 patients per hour, whatever the number of rooms. <b>Recommendation:</b> add triage capacity first (a second nurse or faster triage). More rooms help only after that.</p>
   </div>
-  <span class="no">11</span>
+  <span class="no">12</span>
 </section>
 
 <!-- 12 -->
@@ -316,7 +335,7 @@ def patient(self, severity, triage_time, treat_time):
     </ul>
   </div>
   <p class="note">Live demo: Base → B (stable) → D (bottleneck).</p>
-  <span class="no">12</span>
+  <span class="no">13</span>
 </section>
 
 <!-- 13 -->
@@ -328,7 +347,7 @@ def patient(self, severity, triage_time, treat_time):
     <li><span><b>Fix triage first.</b> Adding rooms without triage capacity leaves rooms idle while the waiting hall fills.</span></li>
     <li><span><b>Results for overloaded scenarios are lower bounds.</b> Patients still waiting at the end of the day are not in the averages, and they are the ones who waited longest.</span></li>
   </ol>
-  <span class="no">13</span>
+  <span class="no">14</span>
 </section>
 
 <script>
