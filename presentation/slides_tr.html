@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Triyaj ve Sınırlı Yataklı Acil Servis</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size: 1280px 720px; margin: 0; }
+:root {
+  --ink: #14171c; --mute: #5b6470; --line: #d9dde3; --soft: #f2f4f6;
+  --red: #c8102e; --blue: #1f4e79; --blue2: #8fb3d6;
+  --low: #2f9e44; --med: #e0a800; --high: #c8102e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #888; }
+body { font: 22px/1.4 "IBM Plex Sans", Arial, sans-serif; color: var(--ink); }
+.slide {
+  width: 1280px; height: 720px; background: #fff; position: relative; overflow: hidden;
+  padding: 56px 72px 64px; break-after: page; page-break-after: always; margin: 0 auto 24px;
+}
+@media print { html, body { background: #fff; } .slide { margin: 0; } }
+.slide::after {
+  content: "SENG-331  ·  Acil servis triyaj simülasyonu"; position: absolute; left: 72px; bottom: 26px;
+  font-size: 14px; color: var(--mute); letter-spacing: .02em;
+}
+.slide .no { position: absolute; right: 72px; bottom: 24px; font-size: 14px; color: var(--mute); }
+h1, h2 { font-family: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 42px; line-height: 1.08; max-width: 1000px; }
+.sub { color: var(--mute); font-size: 21px; margin: 10px 0 0; max-width: 1000px; }
+.red { color: var(--red); }
+.blue { color: var(--blue); }
+.grid { display: grid; gap: 40px; margin-top: 34px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g37 { grid-template-columns: 3fr 7fr; }
+.g73 { grid-template-columns: 7fr 3fr; }
+.g55 { grid-template-columns: 5.4fr 4.6fr; }
+ul { margin: 0; padding-left: 1.1em; }
+li { margin: 0 0 12px; }
+li::marker { color: var(--mute); }
+.big { font-family: "IBM Plex Sans Condensed", sans-serif; font-weight: 700; font-size: 76px; line-height: 1; }
+.lbl { font-size: 17px; color: var(--mute); margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 19px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; font-size: 15px; color: var(--mute); padding: 6px 10px; border-bottom: 2px solid var(--ink); }
+td { padding: 6px 10px; border-bottom: 1px solid var(--line); }
+td.n, th.n { text-align: right; }
+tr.hl td { background: #fbe9ec; }
+.note { font-size: 16px; color: var(--mute); margin-top: 12px; }
+img.fig { width: 100%; display: block; border: 1px solid var(--line); }
+code, pre { font-family: "IBM Plex Mono", Consolas, monospace; }
+pre { margin: 0; background: var(--soft); padding: 18px 22px; font-size: 15.5px; line-height: 1.5; border-radius: 4px; }
+pre .c { color: var(--blue); font-weight: 600; }
+
+/* title */
+.title { padding: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.title .txt { padding: 72px 56px 64px 72px; display: flex; flex-direction: column; }
+.title h1 { font-size: 60px; line-height: 1.02; }
+.title .course { font-size: 22px; color: var(--mute); margin-top: 22px; }
+.title .group { margin-top: auto; font-size: 19px; line-height: 1.6; }
+.title .group b { display: block; font-size: 14px; color: var(--mute); font-weight: 600; margin-bottom: 4px; }
+.title .pic { background: #5b7a55 url("title_replay.jpg") 0% 50% / cover no-repeat; }
+.title::after { content: none; }
+
+/* flow */
+.flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin-top: 44px; align-items: stretch; }
+.st { border: 2px solid var(--ink); padding: 14px 14px 16px; position: relative; background: #fff; min-height: 168px; }
+.st + .st { border-left: none; }
+.st.q { background: var(--soft); }
+.st.bott { border-color: var(--red); border-width: 3px; }
+.st h3 { margin: 0 0 8px; font-size: 20px; font-family: "IBM Plex Sans Condensed", sans-serif; }
+.st p { margin: 0; font-size: 16px; color: var(--ink); line-height: 1.35; }
+.st small { display: block; color: var(--mute); font-size: 14px; margin-top: 6px; }
+.sev { display: flex; gap: 18px; margin-top: 28px; font-size: 18px; }
+.sev span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; background: var(--c); }
+
+/* bars */
+.bars { display: grid; gap: 14px; }
+.bar { display: grid; grid-template-columns: 150px 1fr 86px; align-items: center; gap: 14px; font-size: 18px; }
+.track { height: 30px; display: flex; background: var(--soft); }
+.track i { display: block; height: 100%; }
+.legend { display: flex; gap: 22px; font-size: 16px; color: var(--mute); margin-top: 14px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -1px; background: var(--c); }
+
+/* 2x2 */
+.mx { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 0; font-size: 18px; }
+.mx div { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.mx .h { font-size: 15px; color: var(--mute); font-weight: 600; border-bottom: 2px solid var(--ink); }
+.mx .v { font-family: "IBM Plex Sans Condensed", sans-serif; font-size: 40px; font-weight: 700; line-height: 1; }
+.mx .v small { display: block; font-family: "IBM Plex Sans", sans-serif; font-size: 15px; font-weight: 400; color: var(--mute); margin-top: 6px; }
+.mx .bad { color: var(--red); }
+
+.ol { counter-reset: k; list-style: none; padding: 0; margin: 0; }
+.ol li { counter-increment: k; display: grid; grid-template-columns: 56px 1fr; margin-bottom: 30px; }
+.ol li::before { content: counter(k); font-family: "IBM Plex Sans Condensed", sans-serif; font-size: 30px; font-weight: 700; color: var(--red); line-height: 1; }
+.ol b { display: block; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <div class="txt">
+    <h1>Triyaj ve Sınırlı Yataklı Acil Servis</h1>
+    <div class="course">SENG-331 Dönem Projesi · Proje 1<br>SimPy ile ayrık olaylı simülasyon</div>
+    <div class="group"><b>Grup</b>Belis Özçelik <span style="color:var(--mute)">230201013</span><br>Burçak Meşelikaş <span style="color:var(--mute)">220201010</span><br>Sertuğ Ser <span style="color:var(--mute)">220205059</span></div>
+  </div>
+  <div class="pic"></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>Sistem: önce tek bir triyaj hemşiresi, sonra sınırlı sayıda oda</h2>
+  <p class="sub">Her hasta iki istasyondan sırayla geçer. İki kuyruk da "ilk gelen ilk hizmet alır" (FCFS) kuralıyla çalışır.</p>
+  <div class="flow">
+    <div class="st"><h3>Gelişler</h3><p>Üstel dağılımlı gelişler arası süre</p><small>ortalama 3 dk (temel) veya 6 dk</small></div>
+    <div class="st q"><h3>Triyaj kuyruğu</h3><p>FCFS</p><small>kapasite sınırı yok</small></div>
+    <div class="st"><h3>Triyaj hemşiresi</h3><p>1 hemşire</p><small>üçgen(2, 4, 6) dk<br>ortalama 4 dk</small></div>
+    <div class="st q"><h3>Oda kuyruğu</h3><p>FCFS bekleme kuyruğu</p><small>kapasite sınırı yok</small></div>
+    <div class="st"><h3>Tedavi odaları</h3><p>6 oda (temel), her birinde 1 hekim</p><small>N(15, 3) / N(25, 5) / N(45, 8) dk<br>ortalama 24 dk</small></div>
+    <div class="st"><h3>Çıkış</h3><p>Hasta tedaviden sonra ayrılır</p></div>
+  </div>
+  <div class="sev">
+    <span style="--c:var(--low)">düşük şiddet 0,5</span>
+    <span style="--c:var(--med)">orta 0,3</span>
+    <span style="--c:var(--high)">yüksek 0,2</span>
+    <span style="color:var(--mute)">şiddet yalnızca tedavi süresini değiştirir</span>
+  </div>
+  <div class="grid g2" style="margin-top:34px">
+    <div><b>İncelenen faktörler</b><br>Oda sayısı: 4, 8<br>Ortalama gelişler arası süre: 6, 3 dk</div>
+    <div><b>Senaryolar</b><br>Temel 6 oda, 3 dk · A 4, 6 · B 8, 6 · C 4, 3 · D 8, 3</div>
+  </div>
+  <span class="no">2</span>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2>Problem tanımının açık bıraktığı kararlar</h2>
+  <p class="sub">Kodlamadan önce belirlendi ve analizin her yerinde kullanıldı.</p>
+  <div class="grid g2" style="gap:56px">
+    <ul>
+      <li><b>Her tekrar bir gün.</b> 1440 dk, sistem boş başlar, ısınma süresi yok. Beş senaryonun dördünde kararlı durum yok.</li>
+      <li><b>Odalarda da FCFS.</b> Tanıma göre şiddet önceliği değil, yalnızca tedavi süresini değiştiriyor.</li>
+      <li><b>Negatif normal örnekler yeniden çekilir.</b> Bu parametrelerle pratikte hiç olmuyor.</li>
+      <li><b>Bekleme ortalamasına hizmete başlayan hastalar girer</b>; sistemde süreye sistemden çıkanlar.</li>
+    </ul>
+    <ul>
+      <li><b>"30 dakikadan fazla bekleme"</b> = triyaj bekleyişi + oda bekleyişi, odaya ulaşan hastalar üzerinden. İki parça ayrıca da raporlanır.</li>
+      <li><b>%95 güven aralığı</b>, n<sub>0</sub> = 10 başlangıç tekrarı.</li>
+      <li><b>Hata payı β = ortalama bekleyişin %10'u</b>, her kuyruk için ayrı. Bekleyişler saniyelerden saatlere kadar değişiyor.</li>
+      <li><b>i. tekrar her senaryoda i. seed'i kullanır</b>; gelişler, şiddet, triyaj ve tedavi için ayrı rastgele sayı akışları (ortak rastgele sayılar).</li>
+    </ul>
+  </div>
+  <span class="no">3</span>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2>Simülasyondan önce: temel geliş hızında hemşire yetişemiyor</h2>
+  <div class="grid g37" style="margin-top:40px">
+    <div>
+      <div class="big red">20 / sa</div><div class="lbl">hasta geliyor (3 dk'da bir)</div>
+      <div class="big" style="margin-top:28px">15 / sa</div><div class="lbl">tek hemşirenin triyaj kapasitesi (her hasta 4 dk)</div>
+      <div class="big red" style="margin-top:28px">ρ = 1,33</div><div class="lbl">Temel, C ve D'de hemşire yükü</div>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th>Senaryo</th><th class="n">Oda</th><th class="n">Geliş aralığı</th><th class="n">ρ hemşire</th><th class="n">ρ oda, teorik</th><th class="n">ρ oda, etkin</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Temel</td><td class="n">6</td><td class="n">3 dk</td><td class="n red">1,33</td><td class="n">1,33</td><td class="n">1,00</td></tr>
+          <tr><td>A</td><td class="n">4</td><td class="n">6 dk</td><td class="n">0,67</td><td class="n">1,00</td><td class="n">1,00</td></tr>
+          <tr><td>B</td><td class="n">8</td><td class="n">6 dk</td><td class="n">0,67</td><td class="n">0,50</td><td class="n">0,50</td></tr>
+          <tr class="hl"><td>C</td><td class="n">4</td><td class="n">3 dk</td><td class="n red">1,33</td><td class="n">2,00</td><td class="n">1,50</td></tr>
+          <tr class="hl"><td>D</td><td class="n">8</td><td class="n">3 dk</td><td class="n red">1,33</td><td class="n">1,00</td><td class="n">0,75</td></tr>
+        </tbody>
+      </table>
+      <p class="note">ρ oda, teorik = 24 / (IA · R): her gelen hasta odalara ulaşsaydı oluşacak yük. Etkin yük, triyajdan çıkış hızını kullanır (saatte en fazla 15): aşırı yüklü hemşire, odaları talebin tamamından korur. Her istasyonda ρ &lt; 1 olan tek senaryo B.</p>
+    </div>
+  </div>
+  <span class="no">4</span>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2>Olay grafiği</h2>
+  <p class="sub">Altı olay. Düz kenar: gecikmeden sonra planlanır. Kesikli kenar: aynı anda, yalnızca koşul sağlanıyorsa.</p>
+  <img class="fig" src="../figures/event_graph.png" style="margin:6px auto 0;width:1000px;border:none" alt="Olay grafiği">
+  <span class="no">5</span>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2>SimPy modeli: her hasta bir süreç (process)</h2>
+  <div class="grid g55" style="margin-top:28px">
+<pre><span class="c"># bir hasta (notebook Bölüm 5.4'ten sadeleştirilmiş)</span>
+def patient(self, severity, triage_time, treat_time):
+    self.triage_queue += 1; self.log()      <span class="c"># Arrival</span>
+    with self.nurse.request() as req:
+        yield req
+        self.triage_queue -= 1
+        self.nurse_busy = 1; self.log()     <span class="c"># Triage Start</span>
+        yield self.env.timeout(triage_time)
+        self.nurse_busy = 0
+        self.room_queue += 1; self.log()    <span class="c"># Triage End</span>
+    room = yield self.free_rooms.get()
+    self.room_queue -= 1
+    self.rooms_busy += 1; self.log()        <span class="c"># Treatment Start</span>
+    yield self.env.timeout(treat_time)
+    self.rooms_busy -= 1; self.log()        <span class="c"># Treatment End</span>
+    self.free_rooms.put(room)</pre>
+    <ul style="font-size:20px">
+      <li><b>Hemşire</b> = <code>simpy.Resource(capacity=1)</code>. İstek kuyruğu FIFO çalışır; bu, FCFS triyaj kuyruğunun kendisidir.</li>
+      <li><b>Odalar</b> = 1…R oda numaralarını tutan bir <code>simpy.PriorityStore</code>. Bekleyen hastalar FIFO sırasıyla en küçük numaralı boş odayı alır.</li>
+      <li><b>Her durum değişikliği kaydedilir.</b> Bu kayıttan Q(t), B(t), bütün zaman ortalamaları ve 3D animasyonun olay kaydı çıkar.</li>
+      <li><b>17 birim testi</b> çıktı tablolarını ve olay kaydını kontrol eder.</li>
+    </ul>
+  </div>
+  <span class="no">6</span>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2>Olay grafiği kodda: her olay nerede gerçekleşiyor</h2>
+  <p class="sub">Notebook Bölüm 5.4, hücre [6], <code>_EmergencyRoom</code> sınıfının <code>patient()</code> metodu. Her olay, sürecin durumu değiştirip <code>_log_state()</code> çağırdığı noktadır.</p>
+  <table style="margin-top:14px;font-size:15px">
+    <thead><tr><th>Olay</th><th>Durum değişikliği</th><th>Kod (hücre [6])</th><th>Sonraki olayı planlar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Run</b></td><td>Q<sub>T</sub> = Q<sub>R</sub> = S<sub>N</sub> = S<sub>R</sub> = 0</td><td><code>__init__</code>, satır 19–22; <code>run_simulation</code> hücre [7]</td><td>ilk Arrival: <code>env.process(er.arrivals(…))</code></td></tr>
+      <tr><td><b>Arrival</b></td><td>Q<sub>T</sub> + 1</td><td>satır 52–54</td><td>t<sub>a</sub> sonra sonraki Arrival: <code>arrivals()</code>, satır 35 · S<sub>N</sub> = 0 ise Triage Start: <code>yield request</code>, satır 57</td></tr>
+      <tr><td><b>Triage Start</b></td><td>Q<sub>T</sub> − 1, S<sub>N</sub> = 1</td><td>satır 58–62</td><td>t<sub>triage</sub> sonra Triage End: <code>yield env.timeout(triage_time)</code>, satır 64</td></tr>
+      <tr><td><b>Triage End</b></td><td>S<sub>N</sub> = 0, Q<sub>R</sub> + 1</td><td>satır 65–69</td><td>Q<sub>T</sub> &gt; 0 ise sıradaki hastanın Triage Start'ı: <code>with</code> bloğu bitince hemşire serbest kalır · S<sub>R</sub> &lt; R ise Treatment Start: <code>yield free_rooms.get()</code>, satır 71</td></tr>
+      <tr><td><b>Treatment Start</b></td><td>Q<sub>R</sub> − 1, S<sub>R</sub> + 1</td><td>satır 72–77 (kodda "Room start")</td><td>t<sub>treat</sub> sonra Treatment End: <code>yield env.timeout(treatment_time)</code>, satır 79</td></tr>
+      <tr><td><b>Treatment End</b></td><td>S<sub>R</sub> − 1</td><td>satır 80–84 (kodda "Room end")</td><td>Q<sub>R</sub> &gt; 0 ise sıradaki hastanın Treatment Start'ı: <code>free_rooms.put(room)</code>, satır 84</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:12px;font-size:15.5px"><b>Çıktılar:</b> <code>_log_state()</code> her olayda (zaman, Q<sub>T</sub>, Q<sub>R</sub>, S<sub>N</sub>, S<sub>R</sub>) kaydeder → <code>compute_performance_metrics</code> hücre [13] (bekleyişler, zaman ortalamaları, kullanım oranları) → B(t), Q(t) grafikleri hücre [15]–[21] → güven aralıkları ve n* hücre [23] → senaryo karşılaştırması ve 2² faktöriyel hücre [25]–[29].</p>
+  <span class="no">7</span>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2>Doğrulama: model kuyruk teorisinin sonuçlarını veriyor</h2>
+  <p class="sub">Kararlı ayar (6 oda, 6 dk'da bir geliş), 50 000 dk'lık 10 tekrar. Triyaj bir M/G/1 kuyruğu olduğu için ortalama bekleyişi tam olarak hesaplanabilir (Pollaczek–Khinchine).</p>
+  <table style="margin-top:26px">
+    <thead><tr><th>Büyüklük</th><th class="n">Teori</th><th class="n">Simülasyon</th><th class="n">%95 GA</th><th class="n">Hata</th></tr></thead>
+    <tbody>
+      <tr><td>Ortalama gelişler arası süre (dk)</td><td class="n">6,000</td><td class="n">6,006</td><td class="n">[5,958; 6,055]</td><td class="n">%0,11</td></tr>
+      <tr><td>Ortalama triyaj süresi (dk)</td><td class="n">4,000</td><td class="n">4,000</td><td class="n">[3,992; 4,008]</td><td class="n">−%0,01</td></tr>
+      <tr><td>Ortalama tedavi süresi (dk)</td><td class="n">24,000</td><td class="n">24,071</td><td class="n">[23,953; 24,188]</td><td class="n">%0,29</td></tr>
+      <tr><td>Hemşire kullanım oranı</td><td class="n">0,667</td><td class="n">0,666</td><td class="n">[0,661; 0,671]</td><td class="n">−%0,15</td></tr>
+      <tr><td>Oda kullanım oranı</td><td class="n">0,667</td><td class="n">0,668</td><td class="n">[0,661; 0,674]</td><td class="n">%0,13</td></tr>
+      <tr class="hl"><td><b>Ortalama triyaj bekleyişi W<sub>q</sub> (dk)</b></td><td class="n"><b>4,167</b></td><td class="n"><b>4,200</b></td><td class="n">[4,095; 4,304]</td><td class="n">%0,79</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Her teorik değer kendi güven aralığının içinde. Üçgen dağılımın parametreleri yanlış sırada verilseydi ya da triyaj tek sunuculu bir FCFS kuyruğu olmasaydı W<sub>q</sub> satırı tutmazdı.</p>
+  <span class="no">8</span>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2>Temel senaryoda bir gün: B(t) ve Q(t)</h2>
+  <div class="grid g73" style="margin-top:20px;gap:32px">
+    <img class="fig" src="../figures/occupancy_rooms6_ia3_seed1.png" alt="B(t) ve Q(t), temel senaryo, seed 1">
+    <ul style="font-size:19px">
+      <li>Hemşire ilk hastadan sonra <b>hiç boşta kalmıyor</b>.</li>
+      <li>Triyaj kuyruğu saatte yaklaşık <b>5 hasta</b> büyüyor ve günü <b class="red">124</b> kişiyle bitiriyor.</li>
+      <li>Odalar günün <b>%89'unda</b> dolu.</li>
+      <li>Oda kuyruğu yaklaşık 5 saat sonra oluşuyor ve 25 civarına çıkıyor: hemşirenin arkasında altı oda tam kapasitede çalışıyor.</li>
+    </ul>
+  </div>
+  <p class="note">1. tekrar (seed 1). Beş senaryonun da grafikleri notebook'ta, Bölüm 8.</p>
+  <span class="no">9</span>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h2>Kaç tekrar gerekiyor? 17'den 1 070'e</h2>
+  <p class="sub">n* = her kuyruk için t<sub>n−1; 0,975</sub> · s / √n ≤ ortalamanın %10'u koşulunu sağlayan en küçük n ≥ 10; senaryo iki kuyruktan büyük olanı alır. Güncellenen ortalama ve s ile, iki kuyruk da hedefi tutana kadar tekrarlanır.</p>
+  <table style="margin-top:16px;font-size:16px">
+    <thead><tr><th>Senaryo</th><th>Kuyruk</th><th class="n">10 tekrar: ortalama [%95 GA]</th><th class="n">ilk tahmin</th><th class="n">n*</th><th class="n">n* tekrar: ortalama [%95 GA]</th></tr></thead>
+    <tbody id="ci"></tbody>
+  </table>
+  <p class="note" style="margin-top:8px">Bekleyişler dakika cinsinden. 10 tekrardan yapılan ilk tahmin Temel, A, B ve D'de yetmedi, adım tekrarlandı; n*'da her yarı genişlik ortalamanın %10'u veya altında. En çok tekrarı B'nin oda bekleyişi (yaklaşık 2 sn) istiyor, oysa aralığı yalnızca ±0,004 dk.</p>
+  <span class="no">10</span>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h2>Deneyler: geliş hızı, oda sayısından daha belirleyici</h2>
+  <p class="sub">2 × 2 tasarım. Bütün senaryolar aynı 1 070 tekrar üzerinden ortalanıyor, yani aynı hastalarla karşılaştırılıyor.</p>
+  <div class="grid g2" style="gap:56px;margin-top:30px">
+    <div>
+      <b>Sistemde geçen ortalama süre (dk)</b>
+      <div class="mx" style="margin-top:12px">
+        <div class="h"></div><div class="h">6 dk'da bir</div><div class="h">3 dk'da bir</div>
+        <div class="h" style="border-bottom:1px solid var(--line)">4 oda</div><div class="v">74<small>A</small></div><div class="v bad">376<small>C</small></div>
+        <div class="h" style="border-bottom:1px solid var(--line)">8 oda</div><div class="v">32<small>B</small></div><div class="v bad">207<small>D</small></div>
+      </div>
+    </div>
+    <div>
+      <b>30 dakikadan uzun bekleyen hastalar</b>
+      <div class="mx" style="margin-top:12px">
+        <div class="h"></div><div class="h">6 dk'da bir</div><div class="h">3 dk'da bir</div>
+        <div class="h" style="border-bottom:1px solid var(--line)">4 oda</div><div class="v">%54<small>A</small></div><div class="v bad">%95<small>C</small></div>
+        <div class="h" style="border-bottom:1px solid var(--line)">8 oda</div><div class="v">%0,4<small>B</small></div><div class="v bad">%91<small>D</small></div>
+      </div>
+    </div>
+  </div>
+  <p style="margin-top:24px;font-size:20px">Düşük geliş hızında oda sayısını ikiye çıkarmak beklemeyi neredeyse tamamen kaldırıyor. Yüksek hızda ise neredeyse işe yaramıyor: <b class="red">8 odayla bile hastaların %91'i 30 dakikadan uzun bekliyor.</b> Temel (6 oda, 3 dk'da bir): sistemde 221 dk, hastaların %92'si 30 dakikadan uzun bekliyor.</p>
+  <p style="margin-top:12px;font-size:17px"><b>Sistemde süre üzerinde 2² faktöriyel etkiler</b> (hepsi anlamlı, %95 GA 0'ı içermiyor): geliş hızı 6 → 3 dk <b class="red">+239 dk</b>, oda 4 → 8 <b>−106 dk</b>, etkileşim <b>−64 dk</b>: 8 oda düşük hızda 42 dk, yüksek hızda 169 dk kazandırıyor, ama 3 saatlik triyaj bekleyişi olduğu gibi kalıyor.</p>
+  <span class="no">11</span>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <h2>Darboğaz odalar değil, triyaj hemşiresi</h2>
+  <p class="sub">3 dk'da bir gelişte hasta başına ortalama bekleme, kuyruklara göre. Üçünde de aynı 1 070 tekrar.</p>
+  <div class="bars" style="margin-top:40px" id="stack"></div>
+  <div class="legend"><span style="--c:var(--red)">triyaj kuyruğu</span><span style="--c:var(--blue2)">oda kuyruğu</span></div>
+  <div class="grid g2" style="margin-top:34px;gap:56px">
+    <p style="margin:0">4 odadan 8 odaya geçmek oda bekleyişini kaldırıyor (231 → 0,2 dk), ama triyaj bekleyişi <b class="red">birebir aynı kalıyor, yaklaşık 3 saat</b>: odalar hemşireyi hiç bekletmiyor. 8 odayla odaların ortalama dörtte biri boş duruyor (kullanım oranı 0,74).</p>
+    <p style="margin:0">Hemşire, oda sayısı ne olursa olsun saatte en fazla 15 hastayı geçirebiliyor. <b>Öneri:</b> önce triyaj kapasitesini artırın (ikinci bir hemşire ya da daha hızlı triyaj). Oda eklemek ancak ondan sonra işe yarar.</p>
+  </div>
+  <span class="no">12</span>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <h2>Simülasyonun 3D animasyonu</h2>
+  <div class="grid g73" style="margin-top:22px;gap:32px">
+    <img class="fig" src="../figures/replay_scenario_D.png" alt="Unity animasyonunda D senaryosu">
+    <ul style="font-size:19px">
+      <li>Unity 6 ile yapıldı. SimPy modelinin yazdığı olay kaydını oynatır.</li>
+      <li><b>Kendisi hiçbir şey hesaplamaz:</b> saat ve sayaçlar kayıttaki sütunlardır, bu yüzden Q(t) ve B(t) ile birebir aynıdır.</li>
+      <li>Beş senaryonun hepsi, 1x'ten 600x'e kadar hız.</li>
+      <li>Görselde: D senaryosu, saat 12:20. <b class="red">56</b> hasta triyaj beklerken 8 odanın 2'si boş.</li>
+    </ul>
+  </div>
+  <p class="note">Canlı demo: Temel → B (kararlı) → D (darboğaz).</p>
+  <span class="no">13</span>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <h2>Sonuçlar</h2>
+  <ol class="ol" style="margin-top:40px;font-size:24px;line-height:1.45;max-width:1100px">
+    <li><span><b>Verilen geliş hızında acil servis triyajda aşırı yüklü.</b> Saatte 20 hasta geliyor, tek hemşire 15'ine bakabiliyor. Ortalama triyaj bekleyişi yaklaşık 3 saat; hastaların %90'ından fazlası 30 dakikadan uzun bekliyor.</span></li>
+    <li><span><b>Oda sayısı ancak darboğaz odalarsa önemli.</b> 6 dk'da bir gelişte 4 → 8 oda, 30 dakikadan uzun bekleyenleri %54'ten %0,4'e indiriyor. 3 dk'da bir gelişte neredeyse hiçbir şeyi değiştirmiyor.</span></li>
+    <li><span><b>Önce triyaj düzeltilmeli.</b> Triyaj kapasitesi artırılmadan oda eklemek, bekleme salonu dolarken odaların boş kalmasına yol açıyor.</span></li>
+    <li><span><b>Aşırı yüklü senaryoların sonuçları alt sınırdır.</b> Gün sonunda hâlâ bekleyen hastalar ortalamalara girmiyor; en uzun bekleyenler de onlar.</span></li>
+  </ol>
+  <span class="no">14</span>
+</section>
+
+<script>
+{
+  const ci = [
+    ["Temel","Triyaj","180,8 [156,3; 205,4]",17,187,"182,0 [177,3; 186,7]"],
+    ["","Oda","21,8 [11,7; 31,8]",162,"","19,4 [17,5; 21,4]"],
+    ["A","Triyaj","3,66 [3,14; 4,19]",19,183,"3,96 [3,78; 4,13]"],
+    ["","Oda","46,5 [28,7; 64,4]",114,"","43,4 [39,3; 47,5]"],
+    ["B","Triyaj","3,66 [3,14; 4,19]",19,1070,"4,08 [4,00; 4,16]"],
+    ["","Oda","0,054 [0,009; 0,099]",534,"","0,038 [0,034; 0,042]"],
+    ["C","Triyaj","180,8 [156,3; 205,4]",17,17,"172,5 [156,0; 189,1]"],
+    ["","Oda","235,0 [218,0; 252,1]",10,"","231,9 [220,3; 243,6]"],
+    ["D","Triyaj","180,8 [156,3; 205,4]",17,192,"182,2 [177,6; 186,9]"],
+    ["","Oda","0,29 [0,18; 0,41]",121,"","0,25 [0,22; 0,27]"],
+  ];
+  document.getElementById("ci").innerHTML = ci.map((r, i) =>
+    `<tr${i % 2 ? "" : ' style="border-top:1px solid var(--ink)"'}><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n"><b>${r[4]}</b></td><td class="n">${r[5]}</td></tr>`).join("");
+
+  const st = [["C · 4 oda", 182.5, 230.6], ["Temel · 6 oda", 182.5, 17.9], ["D · 8 oda", 182.5, 0.24]];
+  const max = 420;
+  document.getElementById("stack").innerHTML = st.map(([n, t, r]) =>
+    `<div class="bar"><span>${n}</span><div class="track"><i style="width:${100 * t / max}%;background:var(--red)"></i><i style="width:${100 * r / max}%;background:var(--blue2)"></i></div><b style="text-align:right">${Math.round(t + r)} dk</b></div>`).join("");
+}
+</script>
+</body>
+</html>

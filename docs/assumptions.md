@@ -33,8 +33,9 @@ With Python `random` a wrong order does not raise an error; it silently produces
 | 6 | Confidence level | 95% | |
 | 7 | Initial replications | n0 = 10 | |
 | 8 | Error margin | beta = 10% of the estimated mean delay (relative), per queue | Delays differ by orders of magnitude between scenarios; an absolute value would not fit all |
-| 9 | Required replications | Smallest n >= n0 with t(n-1, 0.975) * s / sqrt(n) <= beta, computed for each queue. Per scenario, n* is the larger of the two queues' values; each scenario is then run with its own n* and its intervals recomputed | Scenarios differ strongly in variability; unstable ones need more replications |
+| 9 | Required replications | Smallest n >= n0 with t(n-1, 0.975) * s / sqrt(n) <= beta, computed for each queue from the mean and s of the replications run so far. The scenario is run up to the larger of the two values and the step is repeated with the updated mean and s until both queues meet beta; that number is n*, and both intervals use replications 1..n* | Scenarios differ strongly in variability; unstable ones need more replications. One step from the first 10 replications often falls short, because s changes as replications are added |
 | 10 | Seeds | Replication i uses seed i in every scenario | Reproducible results; scenarios are compared on the same random numbers |
+| 11 | Comparing scenarios | All scenarios are compared over the same replications, 1..N with N the largest n* | With common random numbers a difference between scenarios comes only from the factor that changes; with different replication counts, measures that do not depend on the factor (such as the triage delay across room counts) would appear to differ |
 
 ## Scenarios
 
