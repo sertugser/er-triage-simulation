@@ -33,8 +33,10 @@ or the menu **ERSim > Sync event logs from data**). The copies are not committed
 | Right or middle drag | Move the camera over the ground |
 | Mouse wheel | Zoom |
 
-Patients are coloured by severity through the disc under their feet and the marker above
-their head: green = low, yellow = medium, red = high. Staff have a blue disc; the nurse
+Patients arrive with a grey disc under their feet and a grey marker above their head. When
+their triage ends both take the colour of the severity: green = low, yellow = medium, red = high.
+In the model the severity is drawn at arrival and only sets the treatment time; the colour does
+not change the order of the queues. Staff have a blue disc; the nurse
 wears light blue scrubs and the physicians white coats.
 Walls between the camera and the inside of the building are hidden automatically.
 

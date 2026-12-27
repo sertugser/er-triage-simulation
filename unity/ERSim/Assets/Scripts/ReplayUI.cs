@@ -33,7 +33,7 @@ namespace ERSim
         int speed = 1;
         GUIStyle box, title, label, small, worldLabel;
         Texture2D swatch;
-        const float PanelWidth = 300f, PanelHeight = 620f;
+        const float PanelWidth = 300f, PanelHeight = 640f;
         Vector2 scroll;
 
         void Start()
@@ -137,6 +137,9 @@ namespace ERSim
             GUILayout.Space(8);
 
             GUILayout.BeginHorizontal();
+            Legend(ReplayController.UntriagedColor, "not triaged yet", 200);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
             Legend(ReplayController.LowColor, "low");
             Legend(ReplayController.MediumColor, "medium");
             Legend(ReplayController.HighColor, "high");
@@ -147,7 +150,7 @@ namespace ERSim
             GUILayout.EndArea();
         }
 
-        void Legend(Color c, string text)
+        void Legend(Color c, string text, float width = 62f)
         {
             var r = GUILayoutUtility.GetRect(14, 14, GUILayout.Width(14), GUILayout.Height(14));
             r.y += 3;
@@ -155,7 +158,7 @@ namespace ERSim
             GUI.color = c;
             GUI.DrawTexture(r, swatch);
             GUI.color = old;
-            GUILayout.Label(text, small, GUILayout.Width(62));
+            GUILayout.Label(text, small, GUILayout.Width(width));
         }
 
         void DrawWorldLabels(float scale)

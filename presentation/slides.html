@@ -330,6 +330,7 @@ def patient(self, severity, triage_time, treat_time):
     <ul style="font-size:19px">
       <li>Built with Unity 6. Plays back the event log written by the SimPy model.</li>
       <li><b>Computes nothing itself:</b> clock and counters are the log's columns, so it matches Q(t) and B(t) exactly.</li>
+      <li>Patients are grey until triage ends, then green, yellow or red by severity.</li>
       <li>All five scenarios, speed 1x to 600x.</li>
       <li>Shown: scenario D at 12:20. <b class="red">56</b> patients wait for triage while 2 of 8 rooms are empty.</li>
     </ul>

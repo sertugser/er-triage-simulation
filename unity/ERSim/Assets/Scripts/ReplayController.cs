@@ -15,6 +15,9 @@ namespace ERSim
         public static readonly Color MediumColor = new Color(0.95f, 0.80f, 0.15f);
         public static readonly Color HighColor = new Color(0.90f, 0.20f, 0.20f);
 
+        /// <summary>Severity not known yet: the nurse finds it at triage.</summary>
+        public static readonly Color UntriagedColor = new Color(0.62f, 0.64f, 0.67f);
+
         public ErLayout Layout;
 
         // Playback state
@@ -171,6 +174,7 @@ namespace ERSim
                     break;
                 case EventKind.TriageEnd:
                     p = Get(e);
+                    p.SetColour(ColorOf(e.Severity));   // triage has found the severity
                     roomQueue.Add(p);
                     break;
                 case EventKind.RoomStart:
@@ -195,7 +199,7 @@ namespace ERSim
 
         Patient Spawn(LogEvent e)
         {
-            var p = Patient.Create(e.PatientId, ColorOf(e.Severity), Layout.SpawnPoint, transform);
+            var p = Patient.Create(e.PatientId, UntriagedColor, Layout.SpawnPoint, transform);
             p.Follow(Layout.PathIn(), ErLayout.QueueFacing, false);   // through the entrance door
             patients[e.PatientId] = p;
             return p;
