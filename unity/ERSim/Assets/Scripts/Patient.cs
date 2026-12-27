@@ -36,12 +36,13 @@ namespace ERSim
         bool sitAtRest;
         Animation anim;
         string playing;
+        GameObject disc, marker;
 
         // Variants used for patients; the others are staff
         static readonly string[] Variants =
             { "female-a", "male-a", "female-b", "male-b", "female-c", "male-e" };
 
-        public static Patient Create(int id, Color severity, Vector3 position, Transform parent)
+        public static Patient Create(int id, Color colour, Vector3 position, Transform parent)
         {
             var go = new GameObject("Patient_" + id);
             go.transform.SetParent(parent);
@@ -52,11 +53,18 @@ namespace ERSim
             var model = Models.Character(Variants[(id * 7 + id / 7) % Variants.Length], go.transform);
             p.anim = model.GetComponent<Animation>();
 
-            Models.Primitive(PrimitiveType.Cylinder, "SeverityDisc", position + new Vector3(0f, 0.04f, 0f),
-                new Vector3(0.8f, 0.012f, 0.8f), severity, go.transform);
-            Models.Primitive(PrimitiveType.Sphere, "SeverityMarker", position + new Vector3(0f, 1.35f, 0f),
-                new Vector3(0.22f, 0.22f, 0.22f), severity, go.transform);
+            p.disc = Models.Primitive(PrimitiveType.Cylinder, "SeverityDisc", position + new Vector3(0f, 0.04f, 0f),
+                new Vector3(0.8f, 0.012f, 0.8f), colour, go.transform);
+            p.marker = Models.Primitive(PrimitiveType.Sphere, "SeverityMarker", position + new Vector3(0f, 1.35f, 0f),
+                new Vector3(0.22f, 0.22f, 0.22f), colour, go.transform);
             return p;
+        }
+
+        /// <summary>Changes the disc and the marker, e.g. when triage has found the severity.</summary>
+        public void SetColour(Color colour)
+        {
+            Models.Paint(disc, colour);
+            Models.Paint(marker, colour);
         }
 
         /// <summary>Walk straight to a place in an open hall, then stand facing the given yaw.</summary>
